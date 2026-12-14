@@ -69,6 +69,10 @@ function construirPuertas() {
 let coche, render, camara, escena, mph = 0;
 async function construirEscena() {
   const cont = $('#escena');
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    cont.insertAdjacentHTML('beforeend', '<div id="sin3d">Este navegador no tiene WebGL2: el vehículo 3D no se puede mostrar. Las tarjetas y el velocímetro sí funcionan. Use Chrome o Firefox actualizados y active la aceleración por hardware.</div>');
+    return;
+  }
   render = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   render.setPixelRatio(Math.min(2, devicePixelRatio)); render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
   render.toneMapping = THREE.ACESFilmicToneMapping; render.outputColorSpace = THREE.SRGBColorSpace;
@@ -81,7 +85,16 @@ async function construirEscena() {
   const usar = (m) => {
     if (coche) escena.remove(coche);
     if (!modelos[m]) {
-      if (m === 'ferrari') { cargando.classList.add('on'); modelos[m] = crearFerrari(() => { cargando.classList.remove('on'); if (ultimo) aplicar(ultimo); }); }
+      if (m === 'ferrari') {
+        cargando.textContent = 'Cargando modelo 3D…'; cargando.classList.add('on');
+        modelos[m] = crearFerrari(() => { cargando.classList.remove('on'); if (ultimo) aplicar(ultimo); },
+          (motivo) => {                                   // no se pudo: aviso y descapotable UCuenca
+            delete modelos.ferrari; cargando.classList.remove('on');
+            const av = document.getElementById('aviso3d');
+            av.innerHTML = `No se pudo cargar el modelo Ferrari (${motivo}). Se muestra el descapotable UCuenca. Pruebe a recargar con Ctrl+Shift+R o a actualizar el navegador.`;
+            av.classList.add('on'); usar('ucuenca'); localStorage.setItem('icsimv2-modelo', 'ferrari');
+          });
+      }
       else modelos[m] = crearCoche(logo);
     }
     coche = modelos[m]; escena.add(coche); localStorage.setItem('icsimv2-modelo', m);

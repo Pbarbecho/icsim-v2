@@ -177,6 +177,10 @@ function rotulo(txt, w, h, x, y, color = '#C9D6E6', tam = 40) {
 
 async function construir() {
   const cont = $('#escena');
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    cont.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;color:#9DB2CC;font-size:20px;line-height:1.5">Este navegador no tiene WebGL2: la cabina 3D no se puede mostrar.<br>El teclado sigue funcionando (↑, ←/→, Shift + A/B/X/Y, C, Q/E, L). Use Chrome o Firefox actualizados.</div>';
+    return;
+  }
   render = new THREE.WebGLRenderer({ antialias: true });
   render.setPixelRatio(Math.min(2, devicePixelRatio));
   render.toneMapping = THREE.ACESFilmicToneMapping; render.outputColorSpace = THREE.SRGBColorSpace; render.autoClear = false;

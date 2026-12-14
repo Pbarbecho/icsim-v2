@@ -95,6 +95,17 @@ def servir(puerto, pagina, difusor, al_recibir=None, info=None, host="127.0.0.1"
             with open(f, "rb") as fh:
                 self._enviar(200, fh.read(), mimetypes.guess_type(f)[0] or "application/octet-stream")
 
+        def do_HEAD(self):
+            ruta = self.path.split("?")[0]
+            ruta = "/" + pagina if ruta == "/" else ruta
+            f = os.path.normpath(os.path.join(WEB, ruta.lstrip("/")))
+            ok = f.startswith(WEB) and os.path.isfile(f)
+            self.send_response(200 if ok else 404)
+            if ok:
+                self.send_header("Content-Type", mimetypes.guess_type(f)[0] or "application/octet-stream")
+                self.send_header("Content-Length", str(os.path.getsize(f)))
+            self.end_headers()
+
         def do_POST(self):
             if self.path != "/control" or al_recibir is None:
                 return self._enviar(404, b"", "text/plain")

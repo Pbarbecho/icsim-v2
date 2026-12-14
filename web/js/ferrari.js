@@ -93,7 +93,7 @@ function separarPiezas(car) {
   return { puertas, ventanas, techo: bisagra };
 }
 
-export function crearFerrari(alListo) {
+export function crearFerrari(alListo, alFallar) {
   const raiz = new THREE.Group();
   const nucleo = new THREE.Group(); nucleo.rotation.y = -Math.PI / 2;   // el modelo mira a -Z; aquí +X es el frente
   raiz.add(nucleo);
@@ -105,13 +105,19 @@ export function crearFerrari(alListo) {
 
   const draco = new DRACOLoader(); draco.setDecoderPath('vendor/jsm/libs/draco/gltf/');
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
+  let hecho = false;
+  const fallo = (motivo) => { if (hecho) return; hecho = true; console.error('ICSim V2 · Ferrari no disponible:', motivo); if (alFallar) alFallar(String(motivo && motivo.message || motivo)); };
+  setTimeout(() => fallo('tiempo de carga agotado (20 s)'), 20000);
   loader.load('modelos/ferrari.glb', (gltf) => {
+   try {
+    if (hecho) return;
     const car = gltf.scene.children[0];
     const pintura = new THREE.MeshPhysicalMaterial({ color: 0x0B3D7A, metalness: .9, roughness: .38, clearcoat: 1, clearcoatRoughness: .05 });
     const oro = new THREE.MeshStandardMaterial({ color: ORO, metalness: .7, roughness: .3, emissive: 0x332600 });
     const llanta = new THREE.MeshStandardMaterial({ color: 0xd9dee5, metalness: 1, roughness: .35 });
     car.getObjectByName('body').material = pintura;
-    car.getObjectByName('glass').material = new THREE.MeshPhysicalMaterial({ color: 0x223448, metalness: .4, roughness: .04, transmission: .45, transparent: true, opacity: .92, clearcoat: 1 });
+    // cristal con transparencia simple (sin «transmission», que falla en GPU integradas o sin controladores)
+    car.getObjectByName('glass').material = new THREE.MeshStandardMaterial({ color: 0x1d2f44, metalness: .6, roughness: .05, transparent: true, opacity: .55, depthWrite: false });
     car.traverse(o => {
       if (!o.isMesh) return;
       o.castShadow = true;
@@ -196,7 +202,9 @@ export function crearFerrari(alListo) {
       },
     });
     Object.entries(api.pend).forEach(([k, a]) => api[k](...a));
+    hecho = true;
     if (alListo) alListo(raiz);
-  }, undefined, (e) => console.error('No se pudo cargar el Ferrari:', e));
+   } catch (e) { fallo(e); }
+  }, undefined, (e) => fallo(e));
   return raiz;
 }

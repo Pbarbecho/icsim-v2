@@ -30,6 +30,9 @@ main{position:fixed;inset:84px 0 46px 0;display:grid;grid-template-columns:minma
 .modelos button.sel{background:var(--oro);color:#1d1600}
 #cargando{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--tenue);font-size:18px;z-index:1}
 #cargando.on{display:flex}
+#aviso3d{position:absolute;left:18px;right:18px;bottom:44px;z-index:3;display:none;padding:10px 14px;border-radius:10px;background:rgba(165,16,8,.85);color:#fff;font-size:14px;line-height:1.35}
+#aviso3d.on{display:block}
+#sin3d{position:absolute;inset:60px 30px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--tenue);font-size:18px;line-height:1.5}
 .puertas,.extras{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .ex{padding:12px 18px;display:flex;align-items:center;gap:14px;transition:background .25s,border-color .25s}
 .ex svg{width:36px;height:36px;flex:none;color:var(--tenue)}
@@ -73,7 +76,7 @@ main{position:fixed;inset:84px 0 46px 0;display:grid;grid-template-columns:minma
     </div>
   </section>
   <section class="der">
-    <div class="panel" id="escena"><div class="rot">Vehículo</div><div class="modelos"><button data-m="ferrari">Deportivo (Ferrari 458)</button><button data-m="ucuenca">Descapotable UCuenca</button></div><div id="cargando">Cargando modelo 3D…</div><div class="ayuda">arrastre para girar la vista · modelo 458 Italia de vicent091036 (Sketchfab)</div></div>
+    <div class="panel" id="escena"><div class="rot">Vehículo</div><div class="modelos"><button data-m="ferrari">Deportivo (Ferrari 458)</button><button data-m="ucuenca">Descapotable UCuenca</button></div><div id="cargando">Cargando modelo 3D…</div><div id="aviso3d"></div><div class="ayuda">arrastre para girar la vista · modelo 458 Italia de vicent091036 (Sketchfab)</div></div>
     <div class="puertas" id="puertas"></div>
     <div class="extras" id="extras"></div>
   </section>
