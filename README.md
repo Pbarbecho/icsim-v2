@@ -62,13 +62,33 @@ Si `modprobe` responde «Module vcan not found»: `sudo apt install linux-module
 ./controls vcan0       # terminal 2: controles → http://127.0.0.1:8082
 ```
 
-Cada programa abre su ventana en el navegador (si no se abre, copie la dirección). Modo
-entrenamiento, igual que el original:
+Cada programa abre su ventana en el navegador (si no se abre, copie la dirección).
+
+### Modo entrenamiento: semillas
+
+Con una semilla cambian los ID y las posiciones de byte. Tablero y controles deben usar
+**la misma semilla**; vale igual en V2 y en el ICSim original.
 
 ```bash
-./icsim -r vcan0                      # imprime «Seed: <semilla>» y la guarda en /tmp/icsim_seed.txt
-./controls -s <semilla> vcan0
-./controls -s <semilla> -l 2 vcan0    # nivel difícil
+# semilla aleatoria: el tablero la elige y la imprime («Seed: N», también en /tmp/icsim_seed.txt)
+./icsim -r vcan0                  # terminal 1
+./controls -s N vcan0             # terminal 2, con la N impresa
+
+# semilla fija: útil para dar la misma a todo un grupo
+./icsim -s 12345 vcan0            # terminal 1
+./controls -s 12345 vcan0         # terminal 2
+
+# otra semilla = otros ID; nivel difícil con -l 2 (bytes aleatorios extra)
+./icsim -s 2027 vcan0
+./controls -s 2027 -l 2 vcan0
+
+# sin semilla: ID por defecto de ICSim (0x19B, 0x188, 0x244)
+./icsim vcan0
+./controls vcan0
+
+# en macOS/Windows, modo demostración con semilla
+./demo -s 12345
+./demo -s 12345 -l 2
 ```
 
 | Programa | Opciones (idénticas a ICSim) | Propias de V2 |
