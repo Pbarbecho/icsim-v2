@@ -83,7 +83,7 @@ function separarPiezas(car) {
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), u = pos.getY(i) + .5;            // u: 0 atrás (bisagra) → 1 delante (parabrisas)
-    const z = -u * .97, y = .05 * Math.sin(Math.PI * u) + .055 * u - .09 * (x / .73) ** 2;
+    const z = -u * .98, y = .045 * Math.sin(Math.PI * u) + .025 * u - .09 * (x / .73) ** 2;   // borde delantero a ras del parabrisas
     pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
@@ -147,7 +147,7 @@ export function crearFerrari(alListo, alFallar) {
     const haces = [], focos = [];
     [-.6, .6].forEach(x => {
       const h = new THREE.Mesh(new THREE.ConeGeometry(.75, 3.2, 32, 1, true), new THREE.MeshBasicMaterial({ map: tHaz, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      h.rotation.x = -Math.PI / 2; h.position.set(x * 1.05, .58, -1.86 - 1.6); car.add(h); haces.push(h);
+      h.rotation.x = Math.PI / 2; h.position.set(x * 1.05, .58, -1.86 - 1.6); car.add(h); haces.push(h);   // vértice en el faro, base hacia delante
       const f = new THREE.SpotLight(0xfff3d6, 0, 9, .5, .45, 1.2); f.position.set(x, .62, -1.95); f.target.position.set(x * 1.5, 0, -6); car.add(f); car.add(f.target); focos.push(f);
     });
     // direccionales: destellos en las esquinas (izquierda = -X en el modelo)
