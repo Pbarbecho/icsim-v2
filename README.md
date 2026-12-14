@@ -3,10 +3,10 @@
 Simulador de tablero sobre bus CAN para el **Taller 8B (CAN II) de Redes Inalámbricas de Sensores**.
 Este repositorio trae **dos versiones** que funcionan sobre la misma interfaz virtual `vcan0`:
 
-| Carpeta | Qué es | Hay que compilar |
-|---|---|---|
-| `icsim-original/` | **ICSim original** de OpenGarages, copia íntegra de [zombieCraig/ICSim](https://github.com/zombieCraig/ICSim) (commit `2b3333e`, GPL-3) | Sí (`./icsim-original/compilar.sh`) |
-| raíz: `icsim`, `controls`, `demo` | **ICSim V2** (UCuenca): misma línea de órdenes y mismas tramas que el original, interfaz web 3D, vehículo deportivo y tramas extra | No |
+| Orden | Carpeta | Qué es | Hay que compilar |
+|---|---|---|---|
+| **1.º (recomendado)** | raíz: `icsim`, `controls`, `demo` | **ICSim V2** (UCuenca): misma línea de órdenes y mismas tramas que el original, interfaz web 3D, vehículo deportivo y tramas extra | No |
+| **2.º (si V2 no funciona)** | `icsim-original/` | **ICSim original** de OpenGarages, copia íntegra de [zombieCraig/ICSim](https://github.com/zombieCraig/ICSim) (commit `2b3333e`, GPL-3) | Sí, con un script que instala lo que falte |
 
 Las dos generan las mismas tramas CAN, así que se pueden mezclar en el mismo bus, por ejemplo el
 `controls` original con el tablero V2. Si el repositorio del curso no estuviera disponible, el original se descarga de
@@ -19,12 +19,12 @@ Las dos generan las mismas tramas CAN, así que se pueden mezclar en el mismo bu
 - `can-utils` y un navegador moderno (Chrome o Firefox, con WebGL2).
 - ICSim V2: **Python ≥ 3.7**, sin paquetes adicionales (usa SocketCAN desde la biblioteca estándar;
   Three.js y el modelo 3D vienen incluidos y funcionan sin internet).
-- ICSim original: Meson, SDL2 y SDL2_image.
+- ICSim original: Meson, SDL2 y SDL2_image. **No hace falta instalarlos a mano**:
+  `./icsim-original/compilar.sh` instala con `apt` lo que falte (pide la contraseña de `sudo`).
 
 ```bash
 sudo apt update
-sudo apt install git can-utils python3 \
-     meson ninja-build build-essential pkg-config libsdl2-dev libsdl2-image-dev
+sudo apt install git can-utils python3      # lo único previo: git para clonar
 ```
 
 | Componente | Ubuntu 22.04 | Ubuntu 24.04 | Mínimo / nota |
@@ -55,16 +55,7 @@ ip link show vcan0            # debe aparecer UP
 
 Si `modprobe` responde «Module vcan not found»: `sudo apt install linux-modules-extra-$(uname -r)`.
 
-## 4. Opción 1 · ICSim original
-
-```bash
-./icsim-original/compilar.sh          # en PC ARM recompila lib.o automáticamente
-cd icsim-original/builddir            # los programas buscan sus imágenes en ./data/
-./icsim vcan0                         # terminal 1: tablero
-./controls vcan0                      # terminal 2: controles (la ventana debe tener el foco)
-```
-
-## 5. Opción 2 · ICSim V2
+## 4. Opción 1 · ICSim V2 (UCuenca, recomendada)
 
 ```bash
 ./icsim vcan0          # terminal 1: tablero   → http://127.0.0.1:8081
@@ -124,6 +115,15 @@ al del `controls` original.
 Ratón: mantener pulsado el volante (mitad izquierda o derecha) o el pedal, y pulsar los botones de
 la consola central y el mando de luces. Mando de consola: stick izquierdo, gatillo RT, LB/RB + A/B/X/Y,
 Back = capota, cruceta = ventanas y luces.
+
+## 5. Opción 2 · ICSim original (si V2 no funciona)
+
+```bash
+./icsim-original/compilar.sh          # instala lo que falte y compila (en ARM recompila lib.o)
+cd icsim-original/builddir            # los programas buscan sus imágenes en ./data/
+./icsim vcan0                         # terminal 1: tablero
+./controls vcan0                      # terminal 2: controles (la ventana debe tener el foco)
+```
 
 ## 6. Sin Linux: modo demostración
 

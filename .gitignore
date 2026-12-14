@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 icsim-original/builddir/
 icsim-original/*.o.bak
+icsim-original/.src-arm/
