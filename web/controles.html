@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICSim V2 · Controles</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23002856%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22none%22 stroke=%22%23FFCC00%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="comun.css">
+<style>
+main{position:fixed;inset:84px 0 46px 0}
+#escena{position:absolute;inset:0}
+#escena canvas{display:block;width:100%!important;height:100%!important;cursor:default}
+#escena canvas.mano{cursor:pointer}
+.hud{position:absolute;left:34px;top:24px;width:330px;padding:18px 22px;display:flex;flex-direction:column;gap:14px;z-index:2}
+.hud .v{font-size:58px;font-weight:800;line-height:1;font-family:var(--mono)}
+.hud .v small{font-size:18px;color:var(--tenue);font-family:var(--sans);font-weight:600;margin-left:8px}
+.hud .fila{display:flex;gap:10px;flex-wrap:wrap}
+.ind{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;border:1px solid var(--linea);font-size:15px;color:var(--tenue);transition:all .1s}
+.ind.on{color:#04140A;background:var(--verde);border-color:var(--verde);box-shadow:0 0 16px rgba(34,197,94,.6)}
+.ind.oro.on{background:var(--oro);border-color:var(--oro);color:#1d1600;box-shadow:0 0 16px rgba(255,204,0,.5)}
+.ind.rojo.on{background:var(--rojo);border-color:var(--rojo);color:#fff;box-shadow:0 0 16px rgba(165,16,8,.6)}
+.teclas{position:absolute;right:34px;top:24px;width:380px;padding:18px 22px;z-index:2;font-size:15px;line-height:1.45;color:var(--texto)}
+.teclas table{width:100%;border-collapse:collapse;margin-top:8px}
+.teclas td{padding:6px 0;border-bottom:1px solid var(--linea);vertical-align:top}
+.teclas td:first-child{width:52%;padding-right:10px}
+.teclas .nota{margin-top:12px;font-size:14px;color:var(--tenue)}
+.foco{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 20px;z-index:2;font-size:15px;color:var(--tenue);text-align:center}
+.foco b{color:var(--oro)}
+</style>
+</head>
+<body>
+<header class="cab">
+  <img class="logo" src="img/logo_ucuenca_blanco.png" alt="Universidad de Cuenca">
+  <div class="sep"></div>
+  <div class="tit"><b>ICSim V2 · Controles</b><span>Panel de mando: genera tramas CAN</span></div>
+  <div class="der" id="chips"></div>
+</header>
+
+<main>
+  <div id="escena"></div>
+  <div class="panel hud">
+    <div class="rot">Velocidad enviada</div>
+    <div class="v" id="mph">0<small>mph</small></div>
+    <div class="fila">
+      <span class="ind" id="iAcel">Acelerador</span>
+      <span class="ind" id="iIzq">◀ Izq.</span>
+      <span class="ind" id="iDer">Der. ▶</span>
+    </div>
+    <div class="rot">Modificadores</div>
+    <div class="fila">
+      <span class="ind rojo" id="iL">Shift izq. · bloquear</span>
+      <span class="ind oro" id="iR">Shift der. · desbloquear</span>
+    </div>
+    <div class="rot">Puertas (estado de controls)</div>
+    <div class="fila" id="iPuertas"></div>
+  </div>
+  <div class="panel teclas">
+    <div class="rot">Teclado (igual que ICSim)</div>
+    <table>
+      <tr><td><kbd>↑</kbd> mantener</td><td>Acelerar; al soltar frena</td></tr>
+      <tr><td><kbd>←</kbd> / <kbd>→</kbd> mantener</td><td>Direccional izquierda / derecha</td></tr>
+      <tr><td><kbd>Shift der.</kbd> + <kbd>A</kbd><kbd>B</kbd><kbd>X</kbd><kbd>Y</kbd></td><td>Desbloquear del. izq., del. der., tras. izq., tras. der.</td></tr>
+      <tr><td><kbd>Shift izq.</kbd> + <kbd>A</kbd><kbd>B</kbd><kbd>X</kbd><kbd>Y</kbd></td><td>Bloquear esa puerta</td></tr>
+      <tr><td><kbd>Shift izq.</kbd> y luego <kbd>Shift der.</kbd></td><td>Desbloquear todas</td></tr>
+      <tr><td><kbd>Shift der.</kbd> y luego <kbd>Shift izq.</kbd></td><td>Bloquear todas</td></tr>
+    </table>
+    <div class="nota">Ratón: mantenga pulsado el volante (mitad izquierda o derecha) o el pedal; pulse los botones de la consola. Mando: stick izquierdo, gatillo RT, LB/RB + A/B/X/Y.</div>
+  </div>
+  <div class="panel foco" id="foco">Haga clic en esta ventana para que reciba el teclado · tráfico de fondo: <b id="trf">—</b></div>
+</main>
+<div class="desconectado"><div>Sin conexión con <b>controls</b><small>¿Sigue en marcha el programa en la terminal?</small></div></div>
+
+<footer class="pie">
+  <span>Universidad de Cuenca · Facultad de Ingeniería · Redes Inalámbricas de Sensores</span>
+  <span class="aviso">Uso educativo: solo sobre interfaces virtuales (vcan0)</span>
+  <span>Compatible con ICSim · OpenGarages (GPL-3)</span>
+  <img src="img/banda_modulos_oscuro.png" alt="">
+</footer>
+<script type="module" src="js/controles.js"></script>
+</body>
+</html>

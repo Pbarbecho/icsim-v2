@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# ICSim V2 · UCuenca — mismo uso que el «controls» original de ICSim (OpenGarages).
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from icsim2.cli import main_controls
+main_controls()

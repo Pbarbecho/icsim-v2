@@ -1,0 +1,45 @@
+/* ICSim V2 · identidad visual Universidad de Cuenca */
+@font-face{font-family:'Fira Sans';font-weight:400;src:url('fonts/FiraSans-400.woff2') format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:500;src:url('fonts/FiraSans-500.woff2') format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:600;src:url('fonts/FiraSans-600.woff2') format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:700;src:url('fonts/FiraSans-700.woff2') format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:800;src:url('fonts/FiraSans-800.woff2') format('woff2')}
+@font-face{font-family:'Fira Code';font-weight:500;src:url('fonts/FiraCode-500.woff2') format('woff2')}
+
+:root{
+  --azul:#002856; --azul-2:#0A3A72; --noche:#00152E; --noche-2:#001F42;
+  --rojo:#A51008; --oro:#FFCC00; --ambar:#FFB300; --verde:#22C55E;
+  --texto:#F3F6FA; --tenue:#9DB2CC; --linea:rgba(255,255,255,.12);
+  --sans:"Fira Sans",system-ui,sans-serif; --mono:"Fira Code",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 70% 10%,#0B3A70 0%,var(--noche-2) 45%,var(--noche) 100%);color:var(--texto);font-family:var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none}
+
+/* cabecera */
+.cab{position:fixed;left:0;right:0;top:0;height:84px;display:flex;align-items:center;gap:26px;padding:0 34px;
+  background:linear-gradient(180deg,rgba(0,40,86,.96),rgba(0,40,86,.78));border-bottom:3px solid var(--rojo);z-index:5}
+.cab img.logo{height:46px;display:block}
+.cab .sep{width:1px;height:46px;background:rgba(255,255,255,.28)}
+.cab .tit{line-height:1.1}
+.cab .tit b{display:block;font-size:26px;font-weight:800;letter-spacing:.01em}
+.cab .tit span{font-size:16px;color:var(--tenue);letter-spacing:.08em;text-transform:uppercase}
+.cab .der{margin-left:auto;display:flex;gap:12px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid var(--linea);border-radius:999px;background:rgba(255,255,255,.06);font-size:15px;color:var(--tenue);white-space:nowrap}
+.chip b{color:var(--texto);font-weight:600;font-family:var(--mono);font-size:14px}
+.chip .pt{width:9px;height:9px;border-radius:50%;background:#64748B}
+.chip.ok .pt{background:var(--verde);box-shadow:0 0 10px var(--verde)}
+.chip.mal .pt{background:var(--rojo);box-shadow:0 0 10px var(--rojo)}
+
+/* pie */
+.pie{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:18px;padding:0 34px;font-size:14px;color:var(--tenue);
+  border-top:1px solid var(--linea);background:rgba(0,21,46,.7);z-index:5}
+.pie .aviso{color:var(--oro);font-weight:600}
+.pie img{height:26px;margin-left:auto;opacity:.9}
+
+/* tarjetas */
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--linea);border-radius:18px;backdrop-filter:blur(6px)}
+.rot{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--tenue)}
+kbd{font-family:var(--mono);font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;background:rgba(255,255,255,.08);color:var(--texto);white-space:nowrap}
+.desconectado{position:fixed;inset:84px 0 46px 0;display:none;align-items:center;justify-content:center;background:rgba(0,21,46,.75);z-index:4;font-size:24px;text-align:center;line-height:1.5}
+.desconectado.on{display:flex}
+.desconectado small{display:block;color:var(--tenue);font-size:17px}
