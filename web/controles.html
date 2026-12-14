@@ -28,9 +28,9 @@ main{position:fixed;inset:84px 0 46px 0;background:#000}
 .teclas td:first-child{width:50%;padding-right:10px}
 .teclas .sec{padding-top:12px;color:var(--oro);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border-bottom:none}
 .teclas .nota{margin-top:10px;font-size:13px;color:var(--tenue)}
-.pedalBox{position:absolute;right:24px;bottom:18px;width:250px;height:190px;z-index:2;border:1px solid var(--linea);border-radius:16px;pointer-events:none}
-.pedalBox span{position:absolute;left:14px;top:10px}
-.foco{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 18px;z-index:2;font-size:14px;color:var(--tenue);text-align:center;background:rgba(0,21,46,.65)}
+.pedalBox{position:absolute;left:24px;bottom:18px;width:250px;height:190px;z-index:2;border:2px solid rgba(255,204,0,.55);border-radius:14px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.pedalBox span{position:absolute;left:12px;top:9px;padding:3px 8px;border-radius:8px;background:rgba(0,21,46,.75)}
+.foco{position:absolute;left:50%;top:18px;transition:opacity .4s;transform:translateX(-50%);padding:9px 18px;z-index:2;font-size:14px;color:var(--tenue);text-align:center;background:rgba(0,21,46,.65)}
 .foco b{color:var(--oro)}
 </style>
 </head>
@@ -56,8 +56,8 @@ main{position:fixed;inset:84px 0 46px 0;background:#000}
       <span class="ind oro" id="iCap">Capota</span>
     </div>
   </div>
-  <button class="ayudaBtn" id="ayudaBtn">Teclas ▾</button>
-  <div class="panel teclas" id="teclas">
+  <button class="ayudaBtn" id="ayudaBtn">Teclas ▸</button>
+  <div class="panel teclas oculta" id="teclas">
     <table>
       <tr><td colspan="2" class="sec">Igual que ICSim</td></tr>
       <tr><td><kbd>↑</kbd> mantener</td><td>Acelerar; al soltar frena</td></tr>
@@ -73,7 +73,7 @@ main{position:fixed;inset:84px 0 46px 0;background:#000}
     </table>
     <div class="nota">Ratón: mantenga pulsado el volante (mitad izquierda o derecha) o el pedal; pulse los botones de la consola central y el mando de luces. Mando: stick, RT, LB/RB + A/B/X/Y, Back = capota, cruceta = ventanas y luces.</div>
   </div>
-  <div class="pedalBox panel"><span class="rot">Pedal · <kbd>↑</kbd></span></div>
+  <div class="pedalBox"><span class="rot">Pedal · <kbd>↑</kbd></span></div>
   <div class="panel foco" id="foco">Haga clic en esta ventana para que reciba el teclado · tráfico de fondo: <b id="trf">—</b></div>
 </main>
 <div class="desconectado"><div>Sin conexión con <b>controls</b><small>¿Sigue en marcha el programa en la terminal?</small></div></div>

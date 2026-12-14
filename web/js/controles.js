@@ -33,7 +33,8 @@ const sostenidas = new Set();
 addEventListener('keydown', (e) => { const k = CODIGOS[e.code]; if (!k) return; e.preventDefault(); sostenidas.add(k); pulsar(k, true); });
 addEventListener('keyup', (e) => { const k = CODIGOS[e.code]; if (!k) return; e.preventDefault(); sostenidas.delete(k); pulsar(k, false); });
 addEventListener('blur', () => { sostenidas.forEach(k => pulsar(k, false)); sostenidas.clear(); });
-addEventListener('focus', () => $('#foco').style.opacity = .5);
+const ocultarFoco = () => { const f = $('#foco'); f.style.opacity = 0; setTimeout(() => f.style.display = 'none', 450); };
+addEventListener('focus', ocultarFoco); addEventListener('pointerdown', ocultarFoco, { once: true });
 
 // ---------- mando (Gamepad API, mapeo estándar) ----------
 const prevMando = {};
@@ -182,7 +183,7 @@ async function construir() {
   cont.appendChild(render.domElement);
   escena = new THREE.Scene(); escena.fog = new THREE.Fog(0x1a2a3a, 40, 260);
   entorno(render, escena);
-  cam = new THREE.PerspectiveCamera(62, 1, .02, 1200); cam.position.set(0, 1.18, .08); cam.lookAt(.18, 1.0, -2);
+  cam = new THREE.PerspectiveCamera(64, 1, .02, 1200); cam.position.set(0, 1.2, .1); cam.lookAt(.35, .8, -2);
 
   // ---- exterior: cielo al atardecer, montañas, carretera y postes ----
   mundo = new THREE.Group(); escena.add(mundo);
@@ -213,7 +214,7 @@ async function construir() {
 
   // ---- habitáculo ----
   const negro = mat(0x14181e, { roughness: .8 }), gris = mat(0x2a313b, { roughness: .7 }), cuero = mat(0x8a1a12, { roughness: .55 });
-  const salp = new THREE.Mesh(new THREE.BoxGeometry(2.3, .26, .46), negro); salp.position.set(.4, .82, -.9); escena.add(salp);
+  const salp = new THREE.Mesh(new THREE.BoxGeometry(2.3, .46, .46), negro); salp.position.set(.4, .72, -.9); escena.add(salp);
   const filo = new THREE.Mesh(new THREE.BoxGeometry(2.3, .012, .012), mat(ORO, { metalness: .8, emissive: 0x332600 })); filo.position.set(.4, .79, -.672); escena.add(filo);
   const costura = new THREE.Mesh(new THREE.BoxGeometry(2.3, .006, .006), mat(ROJO)); costura.position.set(.4, .952, -.69); escena.add(costura);
   const visera = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .3, 32, 1, true, -Math.PI / 2, Math.PI), negro);
@@ -223,33 +224,39 @@ async function construir() {
   volante = crearVolante(logo); volante.position.set(0, .93, -.5); volante.rotation.x = -.38; escena.add(volante);
   escena.add(barra([0, .9, -.52], [0, .82, -.78], .03, gris));
   // mando de luces
-  perillaLuz = new THREE.Group(); perillaLuz.position.set(-.43, .88, -.672); perillaLuz.rotation.x = -.15;
+  perillaLuz = new THREE.Group(); perillaLuz.position.set(-.36, .78, -.668); perillaLuz.rotation.order = 'YXZ'; perillaLuz.rotation.y = .3; perillaLuz.rotation.x = -.15;
   const pm = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .04, 36), mat(0x30363f, { metalness: .6 })); pm.rotation.x = Math.PI / 2; perillaLuz.add(pm);
   const pcap = new THREE.Mesh(new THREE.CircleGeometry(.04, 36), new THREE.MeshStandardMaterial({ color: 0x1b2635, emissive: 0x3B82F6, emissiveIntensity: 0 })); pcap.position.z = .021; perillaLuz.add(pcap);
   perillaLuz.add(rotulo(['LUCES · L'], .14, .03, 0, -.068, '#C9D6E6', 60));
   perillaLuz.userData.cap = pcap;
   perillaLuz.traverse(o => { if (o.isMesh) o.userData = { tipo: 'boton', fn: () => toque('L'), cuerpo: perillaLuz }; }); clicables.push(perillaLuz); escena.add(perillaLuz);
-  // consola central: pantalla y botones
-  const con = new THREE.Group(); con.position.set(.47, .66, -.73); con.rotation.order = 'YXZ'; con.rotation.y = -.5; con.rotation.x = -.62;
-  con.add(new THREE.Mesh(new THREE.BoxGeometry(.7, .62, .03), mat(0x0b1626, { metalness: .4, roughness: .4 })));
-  const marco = new THREE.Mesh(new THREE.BoxGeometry(.72, .64, .02), mat(ORO, { metalness: .8, emissive: 0x221a00 })); marco.position.z = -.008; con.add(marco);
-  const pant = new THREE.Mesh(new THREE.PlaneGeometry(.62, .254), new THREE.MeshBasicMaterial({ map: PZ.t, toneMapped: false })); pant.position.set(0, .165, .017); con.add(pant);
+  // pantalla central sobre el salpicadero
+  const pantalla = new THREE.Group(); pantalla.position.set(.7, 1.04, -.8); pantalla.rotation.order = 'YXZ'; pantalla.rotation.y = -.34; pantalla.rotation.x = -.12;
+  pantalla.add(new THREE.Mesh(new THREE.BoxGeometry(.46, .2, .025), mat(0x0b1626, { metalness: .5, roughness: .3 })));
+  const mp = new THREE.Mesh(new THREE.BoxGeometry(.47, .21, .015), mat(ORO, { metalness: .8, emissive: 0x221a00 })); mp.position.z = -.008; pantalla.add(mp);
+  const pant = new THREE.Mesh(new THREE.PlaneGeometry(.44, .181), new THREE.MeshBasicMaterial({ map: PZ.t, toneMapped: false })); pant.position.z = .0135; pantalla.add(pant);
+  escena.add(pantalla);
+  escena.add(barra([.7, .95, -.84], [.7, 1.0, -.82], .02, gris));
+  // botonera empotrada en la cara del salpicadero, a la derecha del volante, orientada al conductor
+  const con = new THREE.Group(); con.position.set(.72, .79, -.565);   // adelantada: al girar hacia el conductor, el borde izquierdo no entra en el salpicadero con.rotation.order = 'YXZ'; con.rotation.y = -.34; con.rotation.x = -.2;
+  con.add(new THREE.Mesh(new THREE.BoxGeometry(.54, .32, .02), mat(0x0b1626, { metalness: .4, roughness: .4 })));
+  const marco = new THREE.Mesh(new THREE.BoxGeometry(.56, .34, .012), mat(ORO, { metalness: .8, emissive: 0x221a00 })); marco.position.z = -.006; con.add(marco);
   const fila = (y, txt, col, defs) => {
-    const r = rotulo(txt, .62, .028, 0, y + .052, col, 30); r.position.z = .017; con.add(r);
-    defs.forEach(([e, s, c, fn], i) => { const b = boton(e, s, c, fn); b.position.set(-.26 + i * (.52 / (defs.length - 1)), y, .016); con.add(b); });
+    const r = rotulo(txt, .5, .02, 0, y + .04, col, 30); r.position.z = .011; con.add(r);
+    defs.forEach(([e, s, c, fn], i) => { const b = boton(e, s, c, fn, .026); b.position.set(-.205 + i * (.41 / (defs.length - 1)), y, .01); con.add(b); });
   };
   const etq = ['DI', 'DD', 'TI', 'TD'];
-  fila(-.035, 'DESBLOQUEAR · Shift der.', '#FFCC00', [...etq.map((e, i) => [e, PT[i], ORO, () => acciones.desbloquear(i)]), ['TODAS', '', ORO, acciones.desbloquearTodas]]);
-  fila(-.145, 'BLOQUEAR · Shift izq.', '#C9D6E6', [...etq.map((e, i) => [e, PT[i], 0xE8EEF6, () => acciones.bloquear(i)]), ['TODAS', '', ROJO, acciones.bloquearTodas]]);
-  fila(-.255, 'CAPOTA · VENTANAS · LUCES', '#9DB2CC', [['CAP.', 'C', 0x0B3D7A, () => toque('C')], ['V.IZQ', 'Q', 0x0B3D7A, () => toque('Q')], ['V.DER', 'E', 0x0B3D7A, () => toque('E')], ['LUZ', 'L', 0x0B3D7A, () => toque('L')]]);
+  fila(.083, 'DESBLOQUEAR · Shift der.', '#FFCC00', [...etq.map((e, i) => [e, PT[i], ORO, () => acciones.desbloquear(i)]), ['TODAS', '', ORO, acciones.desbloquearTodas]]);
+  fila(-.017, 'BLOQUEAR · Shift izq.', '#C9D6E6', [...etq.map((e, i) => [e, PT[i], 0xE8EEF6, () => acciones.bloquear(i)]), ['TODAS', '', ROJO, acciones.bloquearTodas]]);
+  fila(-.117, 'CAPOTA · VENTANAS · LUCES', '#9DB2CC', [['CAP.', 'C', 0x0B3D7A, () => toque('C')], ['V.IZQ', 'Q', 0x0B3D7A, () => toque('Q')], ['V.DER', 'E', 0x0B3D7A, () => toque('E')], ['LUZ', 'L', 0x0B3D7A, () => toque('L')]]);
   escena.add(con);
   // parabrisas, pilares y retrovisor
   const pil = mat(0x1d232c, { roughness: .7 });
-  escena.add(barra([-.74, .95, -.95], [-.63, 1.56, -.42], .035, pil)); escena.add(barra([1.54, .95, -.95], [1.43, 1.56, -.42], .035, pil));
+  escena.add(barra([-.74, .95, -.95], [-.63, 1.56, -.42], .022, pil)); escena.add(barra([1.54, .95, -.95], [1.43, 1.56, -.42], .022, pil));
   escena.add(barra([-.66, 1.56, -.42], [1.46, 1.56, -.42], .04, pil));
   escena.add(quad([[-.74, .95, -.95], [1.54, .95, -.95], [1.43, 1.56, -.42], [-.63, 1.56, -.42]], new THREE.MeshPhysicalMaterial({ color: 0xa8c8ff, transparent: true, opacity: .07, roughness: .02, metalness: 0, side: THREE.DoubleSide, depthWrite: false })));
-  const espejo = new THREE.Mesh(new THREE.BoxGeometry(.27, .075, .02), mat(0x9fb3c8, { metalness: 1, roughness: .05 })); espejo.position.set(.42, 1.45, -.47); espejo.rotation.y = .25; escena.add(espejo);
-  escena.add(barra([.42, 1.55, -.44], [.42, 1.49, -.46], .008, pil));
+  const espejo = new THREE.Mesh(new THREE.BoxGeometry(.2, .055, .015), mat(0x9fb3c8, { metalness: 1, roughness: .05 })); espejo.position.set(.38, 1.5, -.55); espejo.rotation.y = .25; escena.add(espejo);
+  escena.add(barra([.38, 1.56, -.5], [.38, 1.53, -.54], .006, pil));
   // techo de lona (se retira al abrir la capota)
   forro = new THREE.Group(); escena.add(forro);
   const lona = new THREE.Mesh(new THREE.BoxGeometry(2.2, .02, 1.6), mat(0x3a3f47, { roughness: 1 })); lona.position.set(.4, 1.58, .38); forro.add(lona);
@@ -266,15 +273,26 @@ async function construir() {
   vIzq = puerta(-.8, -1); vDer = puerta(1.6, 1);
   const as = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .1), cuero); as.position.set(.95, .95, .25); as.rotation.x = -.15; escena.add(as);
 
-  // ---- pedal (recuadro inferior derecho) ----
-  pedalEsc = new THREE.Scene(); pedalEsc.add(new THREE.HemisphereLight(0xffffff, 0x223344, 1.4));
-  const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(2, 4, 3); pedalEsc.add(dl);
-  pedalCam = new THREE.PerspectiveCamera(36, 250 / 190, .1, 50); pedalCam.position.set(1.6, 1.5, 2.4); pedalCam.lookAt(0, .1, -.1);
-  pedalEsc.add(new THREE.Mesh(new THREE.BoxGeometry(.9, .1, 1.3), mat(0x1b2433)));
-  pedalPiv = new THREE.Group(); pedalPiv.position.set(0, .05, .55); pedalEsc.add(pedalPiv);
-  const placa = new THREE.Mesh(new THREE.BoxGeometry(.62, .06, 1.15), mat(0x8a96a8, { metalness: .85, roughness: .3 })); placa.position.set(0, .05, -.6); pedalPiv.add(placa);
-  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(.5, .03, .05), mat(0x30363f)); r.position.set(0, .095, -.2 - i * .16); pedalPiv.add(r); }
-  pedalPiv.rotation.x = -.35;
+  // ---- pedales (recuadro inferior derecho, vista del reposapiés) ----
+  pedalEsc = new THREE.Scene(); pedalEsc.environment = escena.environment;
+  pedalEsc.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a2230, 2.2));
+  const dl = new THREE.DirectionalLight(0xffffff, 2.5); dl.position.set(1.5, 3, 2.5); pedalEsc.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xFFCC00, .8); dl2.position.set(-2, 1.5, 1); pedalEsc.add(dl2);
+  pedalCam = new THREE.PerspectiveCamera(40, 250 / 190, .1, 50); pedalCam.position.set(-.1, 1.75, 2.1); pedalCam.lookAt(-.14, .12, -.15);
+  const alfombra = new THREE.Mesh(new THREE.BoxGeometry(2.0, .04, 1.9), mat(0x262c36, { roughness: 1 })); alfombra.position.y = -.08; pedalEsc.add(alfombra);
+  const pedalFn = (x, ancho, largo, col, rot) => {
+    const g = new THREE.Group(); g.position.set(x, .02, .5); pedalEsc.add(g);
+    const brazo = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, largo * .5), mat(0x3a414c, { metalness: .6, roughness: .4 })); brazo.position.set(0, .03, -largo * .25); g.add(brazo);
+    const placa = new THREE.Mesh(new THREE.BoxGeometry(ancho, .05, largo * .55), mat(col, { metalness: .7, roughness: .25 })); placa.position.set(0, .07, -largo * .72); g.add(placa);
+    for (let k = 0; k < 5; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(ancho * .8, .025, .04), mat(0x1c2027)); r.position.set(0, .1, -largo * .5 - k * largo * .1); g.add(r); }
+    g.rotation.x = rot; return g;
+  };
+  pedalFn(-.55, .42, 1.1, 0x9aa3ad, .42);                        // freno (solo referencia)
+  pedalPiv = pedalFn(.25, .3, 1.3, 0xd9dee5, .5);                // acelerador: en reposo arriba
+  const tagP = new THREE.Mesh(new THREE.PlaneGeometry(.75, .22), new THREE.MeshBasicMaterial({ map: texturaTexto(THREE, ['ACELERAR', '↑ o clic mantenido'], { w: 512, h: 150, tam: 62, sub: '#FFCC00' }), transparent: true }));
+  tagP.rotation.x = -Math.PI / 2; tagP.position.set(.25, -.05, .82); pedalEsc.add(tagP);
+  const tagF = new THREE.Mesh(new THREE.PlaneGeometry(.5, .14), new THREE.MeshBasicMaterial({ map: texturaTexto(THREE, 'freno', { w: 512, h: 140, tam: 70, color: '#9DB2CC' }), transparent: true }));
+  tagF.rotation.x = -Math.PI / 2; tagF.position.set(-.55, -.05, .78); pedalEsc.add(tagF);
 
   const ajustar = () => { const b = cont.getBoundingClientRect(); render.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); };
   new ResizeObserver(ajustar).observe(cont); ajustar();
@@ -283,7 +301,7 @@ async function construir() {
   const rc = new THREE.Raycaster(), ptr = new THREE.Vector2();
   const tocar = (e) => {
     const b = cont.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
-    const R = { x: b.width - 24 - 250, y: b.height - 18 - 190, w: 250, h: 190 };
+    const R = { x: 24, y: b.height - 18 - 190, w: 250, h: 190 };
     if (px >= R.x && px <= R.x + R.w && py >= R.y && py <= R.y + R.h) {
       ptr.set((px - R.x) / R.w * 2 - 1, -((py - R.y) / R.h) * 2 + 1); rc.setFromCamera(ptr, pedalCam);
       return rc.intersectObject(pedalPiv, true).length ? { tipo: 'pedal' } : null;
@@ -307,7 +325,7 @@ async function construir() {
   render.domElement.addEventListener('pointerup', soltar); render.domElement.addEventListener('pointercancel', soltar);
 
   // ---- bucle ----
-  let t0 = performance.now(), giro = 0, ped = -.35, guinada = 0, capT = 0, vI = 0, vD = 0;
+  let t0 = performance.now(), giro = 0, ped = .5, guinada = 0, capT = 0, vI = 0, vD = 0;
   const ciclo = (t) => {
     const dt = Math.min(.05, (t - t0) / 1000); t0 = t;
     leerMando();
@@ -316,15 +334,15 @@ async function construir() {
     postes.forEach(p => { p.position.z += vel * dt; if (p.position.z > 8) p.position.z -= 300; });
     const objGiro = estado.volante * Math.PI / 180; giro += (objGiro - giro) * Math.min(1, dt * 12); volInt.rotation.z = giro;
     const objG = -estado.volante / 540 * .22 * Math.min(1, estado.mph / 15); guinada += (objG - guinada) * Math.min(1, dt * 2); mundo.rotation.y = guinada;
-    ped += ((estado.throttle > 0 ? .05 : -.35) - ped) * Math.min(1, dt * 10); pedalPiv.rotation.x = ped;
+    ped += ((estado.throttle > 0 ? .08 : .5) - ped) * Math.min(1, dt * 10); pedalPiv.rotation.x = ped;   // pisado: casi plano
     capT += (estado.capota / 100 - capT) * Math.min(1, dt * 6); forro.position.set(0, capT * .25, capT * 1.9); forro.visible = capT < .98;
     vI += (estado.ventanas[0] / 100 - vI) * Math.min(1, dt * 8); vIzq.position.y = -.55 * vI;
     vD += (estado.ventanas[1] / 100 - vD) * Math.min(1, dt * 8); vDer.position.y = -.55 * vD;
     const W = render.domElement.clientWidth, H = render.domElement.clientHeight;
     render.setScissorTest(false); render.setViewport(0, 0, W, H); render.setClearColor(0x000000, 1); render.clear(); render.render(escena, cam);
     render.clearDepth(); render.setScissorTest(true);
-    render.setScissor(W - 24 - 250, 18, 250, 190); render.setViewport(W - 24 - 250, 18, 250, 190);
-    render.setClearColor(0x0a1830, 1); render.clear(); render.render(pedalEsc, pedalCam);
+    render.setScissor(24, 18, 250, 190); render.setViewport(24, 18, 250, 190);
+    render.setClearColor(0x16263d, 1); render.clear(); render.render(pedalEsc, pedalCam);
     requestAnimationFrame(ciclo);
   };
   requestAnimationFrame(ciclo);
@@ -344,7 +362,6 @@ function aplicar(s) {
 
 (async () => {
   $('#ayudaBtn').onclick = () => { const t = $('#teclas'); t.classList.toggle('oculta'); $('#ayudaBtn').textContent = t.classList.contains('oculta') ? 'Teclas ▸' : 'Teclas ▾'; };
-  setTimeout(() => { $('#teclas').classList.add('oculta'); $('#ayudaBtn').textContent = 'Teclas ▸'; }, 9000);
   const inf = await info();
   chipsSesion($('#chips'), inf, inf.difficulty !== undefined ? `<span class="chip">dificultad <b>${inf.difficulty}</b></span>` : '');
   $('#trf').textContent = inf.trafico === false ? 'desactivado (-X)' : 'sample-can.log en bucle';
