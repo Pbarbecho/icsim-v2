@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { info, escuchar, chipsSesion, marcarConexion, cargarImagen } from './comun.js';
 import { crearCoche, crearSuelo, luces, entorno } from './coche.js';
+import { crearFerrari } from './ferrari.js';
 
 const NOMBRES = ['Delantera izquierda', 'Delantera derecha', 'Trasera izquierda', 'Trasera derecha'];
 const $ = (s) => document.querySelector(s);
@@ -47,6 +48,19 @@ function construirVelocimetro() {
 }
 
 const CANDADO = `<svg viewBox="0 0 44 44"><rect x="8" y="19" width="28" height="21" rx="4" fill="currentColor"/><path class="cand" d="M14 19 V13 a8 8 0 0 1 16 0 V19" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+const ICON = {
+  capota: '<svg viewBox="0 0 40 40"><path d="M4 28 H36 M8 28 C10 14 20 10 32 14 L34 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  ventanas: '<svg viewBox="0 0 40 40"><path d="M6 30 L14 8 H34 V30 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path id="vl" d="M10 30 V22 H30 V30" fill="currentColor" opacity=".35"/></svg>',
+  luces: '<svg viewBox="0 0 40 40"><path d="M18 6 C8 6 4 12 4 20 C4 28 8 34 18 34 Z" fill="currentColor"/><path d="M24 10 H36 M24 17 H36 M24 24 H36 M24 31 H36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  volante: '<svg viewBox="0 0 40 40"><g id="vg"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="20" cy="20" r="4" fill="currentColor"/><path d="M5 20 H16 M24 20 H35 M20 24 V35" stroke="currentColor" stroke-width="3.5"/></g></svg>',
+};
+const ESTADO_CAPOTA = ['Cerrada', 'Abriendo', 'Abierta', 'Cerrando'];
+function construirExtras() {
+  // sin ID en pantalla: descubrirlos con el Sniffer es parte del taller
+  const E = [['capota', 'Capota'], ['ventanas', 'Ventanas delanteras'], ['luces', 'Luces delanteras'], ['volante', 'Volante']];
+  $('#extras').innerHTML = E.map(([k, n]) => `<div class="panel ex" id="ex-${k}">${ICON[k]}<div><div class="n">${n}</div><div class="e">—</div></div></div>`).join('');
+}
+
 function construirPuertas() {
   $('#puertas').innerHTML = NOMBRES.map((n, i) => `<div class="panel pu" id="pu${i}">${CANDADO}<div><div class="n">${n}</div><div class="e">Bloqueada</div></div></div>`).join('');
 }
@@ -62,11 +76,24 @@ async function construirEscena() {
   escena = new THREE.Scene();
   camara = new THREE.PerspectiveCamera(30, 1, .1, 100);
   luces(escena); entorno(render, escena); escena.add(crearSuelo());
-  coche = crearCoche(await cargarImagen('img/logo_ucuenca_blanco.png'));
-  escena.add(coche);
+  const logo = await cargarImagen('img/logo_ucuenca_blanco.png');
+  const modelos = {}, cargando = document.getElementById('cargando');
+  const usar = (m) => {
+    if (coche) escena.remove(coche);
+    if (!modelos[m]) {
+      if (m === 'ferrari') { cargando.classList.add('on'); modelos[m] = crearFerrari(() => { cargando.classList.remove('on'); if (ultimo) aplicar(ultimo); }); }
+      else modelos[m] = crearCoche(logo);
+    }
+    coche = modelos[m]; escena.add(coche); localStorage.setItem('icsimv2-modelo', m);
+    document.querySelectorAll('.modelos button').forEach(b => b.classList.toggle('sel', b.dataset.m === m));
+    if (ultimo) aplicar(ultimo);
+  };
+  document.querySelectorAll('.modelos button').forEach(b => b.addEventListener('click', () => usar(b.dataset.m)));
+  usar(localStorage.getItem('icsimv2-modelo') || 'ferrari');
   let az = -0.75, el = 0.42, auto = true, arrastre = null;
+  window.__vista = (a, e) => { az = a; el = e; auto = false; };
   const fijarCam = () => { const R = 8.6; camara.position.set(R * Math.cos(el) * Math.cos(az), R * Math.sin(el), R * Math.cos(el) * Math.sin(az)); camara.lookAt(0, .55, 0); };
-  cont.addEventListener('pointerdown', e => { arrastre = [e.clientX, e.clientY, az, el]; auto = false; cont.setPointerCapture(e.pointerId); });
+  cont.addEventListener('pointerdown', e => { if (e.target.closest('.modelos')) return; arrastre = [e.clientX, e.clientY, az, el]; auto = false; cont.setPointerCapture(e.pointerId); });
   cont.addEventListener('pointermove', e => { if (!arrastre) return; az = arrastre[2] + (e.clientX - arrastre[0]) * .008; el = Math.max(.08, Math.min(1.2, arrastre[3] + (e.clientY - arrastre[1]) * .006)); });
   cont.addEventListener('pointerup', () => { arrastre = null; setTimeout(() => auto = true, 6000); });
   const ajustar = () => { const r = cont.getBoundingClientRect(); render.setSize(r.width, r.height, false); camara.aspect = r.width / r.height; camara.updateProjectionMatrix(); };
@@ -82,8 +109,9 @@ async function construirEscena() {
 }
 
 // ---------- estado ----------
+let ultimo = null;
 function aplicar(s) {
-  mph = s.mph;
+  ultimo = s; mph = s.mph;
   const g = document.getElementById('aguja');
   g.style.transform = `rotate(${A0 + BARRIDO * s.ang / 180}deg)`;
   document.getElementById('arcoV').setAttribute('stroke-dasharray', `${1000 * s.ang / 180} 1000`);
@@ -92,11 +120,23 @@ function aplicar(s) {
   $('#fps').innerHTML = `${s.fps}<small>tramas/s</small>`;
   $('#fIzq').classList.toggle('on', s.izq); $('#fDer').classList.toggle('on', s.der);
   s.puertas.forEach((b, i) => { const e = $('#pu' + i); e.classList.toggle('abierta', !b); e.querySelector('.e').textContent = b ? 'Bloqueada' : 'Desbloqueada'; });
-  if (coche) { coche.userData.fijarPuertas(s.puertas); coche.userData.fijarDireccionales(s.izq, s.der); }
+  // extensiones de ICSim V2
+  const ex = (k, txt, on) => { const e = $('#ex-' + k); e.classList.toggle('on', on); e.querySelector('.e').textContent = txt; };
+  ex('capota', `${ESTADO_CAPOTA[s.capota_estado] || '—'} · ${s.capota} %`, s.capota > 0);
+  ex('ventanas', `Izq. ${s.ventanas[0]} % · Der. ${s.ventanas[1]} %`, s.ventanas[0] > 0 || s.ventanas[1] > 0);
+  ex('luces', s.luces ? 'Encendidas' : 'Apagadas', s.luces);
+  ex('volante', `${s.volante > 0 ? '↺ ' : s.volante < 0 ? '↻ ' : ''}${Math.abs(s.volante).toFixed(0)}°`, Math.abs(s.volante) > 1);
+  document.getElementById('vg').setAttribute('transform', `rotate(${-s.volante} 20 20)`);
+  $('#tLuz').classList.toggle('on', s.luces);
+  if (coche) {
+    const u = coche.userData;
+    u.fijarPuertas(s.puertas); u.fijarDireccionales(s.izq, s.der);
+    u.fijarCapota(s.capota); u.fijarVentanas(s.ventanas); u.fijarLuces(s.luces); u.fijarVolante(s.volante);
+  }
 }
 
 (async () => {
-  construirVelocimetro(); construirPuertas();
+  construirVelocimetro(); construirPuertas(); construirExtras();
   chipsSesion($('#chips'), await info());
   await construirEscena();
   escuchar(aplicar, marcarConexion);

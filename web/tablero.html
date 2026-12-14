@@ -6,6 +6,7 @@
 <title>ICSim V2 · Tablero</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23002856%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22none%22 stroke=%22%23FFCC00%22 stroke-width=%223%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="comun.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <style>
 main{position:fixed;inset:84px 0 46px 0;display:grid;grid-template-columns:minmax(560px,40%) 1fr;gap:22px;padding:22px 34px}
 .izq{display:flex;flex-direction:column;gap:18px;min-height:0}
@@ -23,8 +24,21 @@ main{position:fixed;inset:84px 0 46px 0;display:grid;grid-template-columns:minma
 #escena{flex:1;min-height:0;position:relative;overflow:hidden}
 #escena canvas{display:block;width:100%!important;height:100%!important;border-radius:18px}
 #escena .rot{position:absolute;left:22px;top:18px;z-index:2}
-#escena .ayuda{position:absolute;right:22px;top:16px;font-size:14px;color:var(--tenue);z-index:2}
-.puertas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#escena .ayuda{position:absolute;right:22px;bottom:16px;font-size:14px;color:var(--tenue);z-index:2}
+.modelos{position:absolute;right:18px;top:14px;z-index:2;display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(0,21,46,.6);border:1px solid var(--linea)}
+.modelos button{font:600 14px var(--sans);color:var(--tenue);background:none;border:0;padding:7px 12px;border-radius:9px;cursor:pointer}
+.modelos button.sel{background:var(--oro);color:#1d1600}
+#cargando{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--tenue);font-size:18px;z-index:1}
+#cargando.on{display:flex}
+.puertas,.extras{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ex{padding:12px 18px;display:flex;align-items:center;gap:14px;transition:background .25s,border-color .25s}
+.ex svg{width:36px;height:36px;flex:none;color:var(--tenue)}
+.ex .n{font-size:14px;color:var(--tenue);line-height:1.2}
+.ex .e{font-size:19px;font-weight:700;font-family:var(--sans)}
+.ex.on{border-color:var(--oro);background:linear-gradient(180deg,rgba(255,204,0,.16),rgba(255,204,0,.04))}
+.ex.on svg,.ex.on .e{color:var(--oro)}
+.testigo{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:64px;height:44px;opacity:.25;transition:opacity .15s,filter .15s}
+.testigo.on{opacity:1;filter:drop-shadow(0 0 12px #3B82F6)}
 .pu{padding:14px 18px;display:flex;align-items:center;gap:14px;transition:background .25s,border-color .25s}
 .pu svg{width:38px;height:38px;flex:none}
 .pu .n{font-size:15px;color:var(--tenue);line-height:1.2}
@@ -50,6 +64,7 @@ main{position:fixed;inset:84px 0 46px 0;display:grid;grid-template-columns:minma
         <svg class="flecha" id="fIzq" viewBox="0 0 80 64"><path d="M6 32 L36 6 V20 H74 V44 H36 V58 Z"/></svg>
         <svg class="flecha" id="fDer" viewBox="0 0 80 64"><path d="M74 32 L44 6 V20 H6 V44 H44 V58 Z"/></svg>
       </div>
+      <svg class="testigo" id="tLuz" viewBox="0 0 64 44" aria-label="Luces"><path d="M30 6 C14 6 8 14 8 22 C8 30 14 38 30 38 Z" fill="#60A5FA"/><path d="M36 10 H58 M36 18 H58 M36 26 H58 M36 34 H58" stroke="#60A5FA" stroke-width="4" stroke-linecap="round"/></svg>
       <svg id="velo" viewBox="0 0 600 600" aria-label="Velocímetro"></svg>
     </div>
     <div class="estado">
@@ -58,8 +73,9 @@ main{position:fixed;inset:84px 0 46px 0;display:grid;grid-template-columns:minma
     </div>
   </section>
   <section class="der">
-    <div class="panel" id="escena"><div class="rot">Vehículo</div><div class="ayuda">arrastre para girar la vista</div></div>
+    <div class="panel" id="escena"><div class="rot">Vehículo</div><div class="modelos"><button data-m="ferrari">Deportivo (Ferrari 458)</button><button data-m="ucuenca">Descapotable UCuenca</button></div><div id="cargando">Cargando modelo 3D…</div><div class="ayuda">arrastre para girar la vista · modelo 458 Italia de vicent091036 (Sketchfab)</div></div>
     <div class="puertas" id="puertas"></div>
+    <div class="extras" id="extras"></div>
   </section>
 </main>
 <div class="desconectado"><div>Sin conexión con <b>icsim</b><small>¿Sigue en marcha el programa en la terminal?</small></div></div>
